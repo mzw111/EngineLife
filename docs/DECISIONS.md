@@ -37,3 +37,26 @@ NASA score hits late predictions harder. Useful when “being optimistic” is e
 
 **No LSTM / API in this version**  
 Kept the scope to a solid classical pipeline I could finish and explain properly.
+
+**Compare raw and engineered features on the same engines**
+The current experiment compares 17 retained settings/sensors with the same 17
+plus rolling summaries (68 total) on one fixed engine-wise split. This isolates
+the feature-family effect better than comparing unrelated train/validation
+splits.
+
+**Select before official test evaluation**
+Candidates are ranked using validation NASA score, late-prediction percentage,
+MAE, and RMSE. The unweighted mean of metric ranks avoids choosing only one
+measure when no business cost ratio is known. The selected candidate is refit on
+all run-to-failure training engines and only that candidate is scored against
+the official test labels.
+
+**SHAP describes this model, not physics**
+SHAP is used on the frozen selected model with a deterministic training
+background sample. Correlated sensor attributions can be shared or unstable;
+the output is model explanation, not causal inference.
+
+**Maintenance thresholds and costs are assumptions**
+Priority cutoffs, uniform per-engine service cost, and budgets are configurable.
+The benchmark simulation measures retrospective near-term-risk capture only; it
+does not infer intervention success, avoided failures, or financial savings.

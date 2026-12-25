@@ -1,0 +1,5 @@
+budget,assumed_cost_per_service,service_capacity_assumption,engines_serviced,budget_spent,budget_unspent,actual_near_term_engines_in_test,actual_near_term_engines_serviced,actual_near_term_engines_not_serviced,precision_for_near_term_risk,near_term_risk_recall,near_term_horizon_cycles,predictions_define_dispatch_order,financial_savings_estimated
+1000.0,1000.0,,1,1000.0,0.0,16,1,15,1.0,0.0625,20.0,True,False
+3000.0,1000.0,,3,3000.0,0.0,16,3,13,1.0,0.1875,20.0,True,False
+5000.0,1000.0,,5,5000.0,0.0,16,5,11,1.0,0.3125,20.0,True,False
+10000.0,1000.0,,10,10000.0,0.0,16,10,6,1.0,0.625,20.0,True,False

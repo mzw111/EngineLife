@@ -1,0 +1,100 @@
+{
+  "source": "official FD001 test predictions from the validation-selected model",
+  "input_fields": [
+    "unit_id",
+    "pred_RUL"
+  ],
+  "actual_rul_use": "true_RUL is used only after dispatch order is fixed to audit how many observed near-term test risks were serviced",
+  "assumptions": {
+    "urgent_threshold_cycles": 20.0,
+    "high_threshold_cycles": 50.0,
+    "planned_threshold_cycles": 100.0,
+    "service_cost_per_engine": 1000.0,
+    "near_term_outcome_horizon_cycles": 20.0,
+    "maximum_services_per_scenario": null,
+    "budgets": [
+      1000,
+      3000,
+      5000,
+      10000
+    ]
+  },
+  "priority_group_counts": {
+    "monitor": 45,
+    "planned": 27,
+    "high": 15,
+    "urgent": 13
+  },
+  "scenarios": [
+    {
+      "budget": 1000.0,
+      "assumed_cost_per_service": 1000.0,
+      "service_capacity_assumption": null,
+      "engines_serviced": 1,
+      "budget_spent": 1000.0,
+      "budget_unspent": 0.0,
+      "actual_near_term_engines_in_test": 16,
+      "actual_near_term_engines_serviced": 1,
+      "actual_near_term_engines_not_serviced": 15,
+      "precision_for_near_term_risk": 1.0,
+      "near_term_risk_recall": 0.0625,
+      "near_term_horizon_cycles": 20.0,
+      "predictions_define_dispatch_order": true,
+      "financial_savings_estimated": false
+    },
+    {
+      "budget": 3000.0,
+      "assumed_cost_per_service": 1000.0,
+      "service_capacity_assumption": null,
+      "engines_serviced": 3,
+      "budget_spent": 3000.0,
+      "budget_unspent": 0.0,
+      "actual_near_term_engines_in_test": 16,
+      "actual_near_term_engines_serviced": 3,
+      "actual_near_term_engines_not_serviced": 13,
+      "precision_for_near_term_risk": 1.0,
+      "near_term_risk_recall": 0.1875,
+      "near_term_horizon_cycles": 20.0,
+      "predictions_define_dispatch_order": true,
+      "financial_savings_estimated": false
+    },
+    {
+      "budget": 5000.0,
+      "assumed_cost_per_service": 1000.0,
+      "service_capacity_assumption": null,
+      "engines_serviced": 5,
+      "budget_spent": 5000.0,
+      "budget_unspent": 0.0,
+      "actual_near_term_engines_in_test": 16,
+      "actual_near_term_engines_serviced": 5,
+      "actual_near_term_engines_not_serviced": 11,
+      "precision_for_near_term_risk": 1.0,
+      "near_term_risk_recall": 0.3125,
+      "near_term_horizon_cycles": 20.0,
+      "predictions_define_dispatch_order": true,
+      "financial_savings_estimated": false
+    },
+    {
+      "budget": 10000.0,
+      "assumed_cost_per_service": 1000.0,
+      "service_capacity_assumption": null,
+      "engines_serviced": 10,
+      "budget_spent": 10000.0,
+      "budget_unspent": 0.0,
+      "actual_near_term_engines_in_test": 16,
+      "actual_near_term_engines_serviced": 10,
+      "actual_near_term_engines_not_serviced": 6,
+      "precision_for_near_term_risk": 1.0,
+      "near_term_risk_recall": 0.625,
+      "near_term_horizon_cycles": 20.0,
+      "predictions_define_dispatch_order": true,
+      "financial_savings_estimated": false
+    }
+  ],
+  "limitations": [
+    "All costs and thresholds are configurable illustrative assumptions, not observed business data.",
+    "The simulation assumes an intervention can be scheduled for each allocated engine; it does not estimate intervention effectiveness.",
+    "Near-term risk capture is measured against official test RUL labels, unavailable at live deployment.",
+    "No failure cost, downtime cost, service duration, or financial savings are estimated."
+  ]
+}

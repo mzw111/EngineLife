@@ -12,11 +12,13 @@ import sys
 from pathlib import Path
 
 import joblib
+import matplotlib
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+matplotlib.use("Agg")
 
 from cmapss.cleaning import cleaning_diagnostics
 from cmapss.config import FIGURES_DIR, RANDOM_STATE, REPORTS_DIR, ROLLING_WINDOW, RUL_CAP
@@ -109,6 +111,22 @@ def main() -> None:
     print(f"  Val: {val_xgb}")
 
     results["validation"] = [val_lr, val_rf, val_xgb]
+    validation_frame = pd.DataFrame(results["validation"])
+    validation_rank_columns = ["NASA_score", "late_prediction_pct", "MAE", "RMSE"]
+    validation_mean_rank = validation_frame[validation_rank_columns].rank(
+        method="average", ascending=True
+    ).mean(axis=1)
+    selected_validation_index = int(validation_mean_rank.idxmin())
+    selected_validation = results["validation"][selected_validation_index]
+    results["selection"] = {
+        "model": selected_validation["model"],
+        "feature_set": "rolling_engineered",
+        "selected_validation_metrics": selected_validation,
+        "rule": (
+            "lowest mean rank across validation NASA score, late-prediction percentage, "
+            "MAE, and RMSE; test metrics are not used for selection"
+        ),
+    }
     results["best_params"] = {
         "RandomForest": rf_search.best_params_,
         "XGBoost": {k: (float(v) if hasattr(v, "item") else v) for k, v in xgb_search.best_params_.items()},
@@ -165,13 +183,12 @@ def main() -> None:
     save_comparison_bar(test_rows, FIGURES_DIR / "model_comparison.png")
 
     # Error analysis on best test RMSE model
-    best = min(test_rows, key=lambda r: r["RMSE"])
-    best_name = best["model"]
+    best_name = selected_validation["model"]
     err_df = per_engine_errors(unit_ids, y_test, preds[best_name])
     err_path = REPORTS_DIR / "per_engine_errors.csv"
     err_df.to_csv(err_path, index=False)
     results["error_analysis"] = {
-        "best_model_by_rmse": best_name,
+        "selected_model_by_validation": best_name,
         "worst_5_engines": err_df.head(5)[["unit_id", "true_RUL", "pred_RUL", "error", "abs_error"]].to_dict(
             orient="records"
         ),
@@ -179,7 +196,7 @@ def main() -> None:
         "pct_late_predictions": float((err_df["error"] > 0).mean() * 100),
         "pct_early_predictions": float((err_df["error"] < 0).mean() * 100),
     }
-    print(f"\nBest model by test RMSE: {best_name}")
+    print(f"\nValidation-selected model for error analysis: {best_name}")
     print("Worst 5 engines:")
     print(err_df.head(5).to_string(index=False))
 

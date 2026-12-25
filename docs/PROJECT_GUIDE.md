@@ -5,6 +5,14 @@ This document explains **everything** in the project: what it does, why it exist
 Use this alongside:
 - [`README.md`](../README.md) — short project overview
 - [`DECISIONS.md`](DECISIONS.md) — why specific modeling choices were made
+- [`CODE_WALKTHROUGH.md`](CODE_WALKTHROUGH.md) — current experiment execution and modules
+
+**Current reproducible workflow:** `scripts/eda.py` → `scripts/run_experiment.py`
+→ `scripts/explain_model.py` → `scripts/maintenance_scenarios.py`. The older
+`scripts/train_eval.py` is retained as a rolling-feature-only benchmark and
+produces the legacy `reports/metrics.json` consumed by notebook 02. Current
+feature-comparison and final-test results are in
+`reports/feature_experiment_metrics.json`.
 
 ---
 
@@ -125,19 +133,19 @@ This project was built to satisfy the client’s full ML pipeline brief (adapted
 | Understand sensor/time-series data | Written explanation + EDA | `notebooks/01_eda.ipynb`, README, this doc |
 | EDA | Plots and observations | `notebooks/01_eda.ipynb` |
 | Data cleaning | Drop constant sensors/settings | `src/cmapss/cleaning.py` |
-| Train / validation / test split | Engine-wise val + official NASA test | `src/cmapss/split.py`, `scripts/train_eval.py` |
+| Train / validation / test split | Engine-wise validation + official NASA test | `src/cmapss/split.py`, `scripts/run_experiment.py` |
 | Preprocessing | StandardScaler on train only (linear model) | `src/cmapss/preprocess.py`, `src/cmapss/models.py` |
 | Feature engineering | Rolling mean/std/slope + RUL cap | `src/cmapss/features.py` |
 | Baseline model | Linear Regression | `src/cmapss/models.py` |
 | Several models | Random Forest, XGBoost | `src/cmapss/models.py` |
 | Hyperparameter tuning | RandomizedSearchCV + GroupKFold | `src/cmapss/models.py` |
 | Proper evaluation | MAE, RMSE, NASA score | `src/cmapss/metrics.py` |
-| Model comparison | Side-by-side tables and plots | `reports/metrics.json`, `reports/figures/` |
+| Model comparison | Raw vs rolling; three models | `reports/feature_experiment_metrics.json` |
 | Error analysis | Residuals, per-engine errors, worst cases | `reports/`, `notebooks/02_*.ipynb` |
-| Model interpretation | Feature importance | `src/cmapss/interpret.py`, CSV + PNG in `reports/` |
+| Model interpretation | SHAP + native tree importance | `scripts/explain_model.py`, `reports/` |
 | Explain decisions | Decision notes | `docs/DECISIONS.md` |
 | Clean GitHub repo | Modular layout | `src/`, `scripts/`, `notebooks/`, `docs/` |
-| README structure | Problem → Data → Methodology → Results → Conclusions | `README.md` |
+| README structure | Problem → Dataset → Methodology → Results → Limitations | `README.md` |
 
 ---
 
@@ -150,8 +158,18 @@ ml-project/
 ├── .gitignore                         # Ignores raw data, artifacts, caches
 │
 ├── docs/
-│   ├── PROJECT_GUIDE.md               # This file — full explanation
-│   └── DECISIONS.md                   # Why each major choice was made
+│   ├── PROJECT_GUIDE.md               # Full project explanation
+│   ├── DECISIONS.md                   # Why each major choice was made
+│   ├── REPOSITORY_AUDIT.md
+│   ├── PROGRESS.md
+│   ├── EDA_AND_FEATURES.md
+│   ├── VALIDATION_AND_LEAKAGE.md
+│   ├── ERROR_ANALYSIS.md
+│   ├── BUSINESS_ANALYSIS.md
+│   ├── PROJECT_PRESENTATION.md
+│   ├── INTERVIEW_QUESTIONS.md
+│   ├── CODE_WALKTHROUGH.md
+│   └── BUSINESS_CASES.md
 │
 ├── data/
 │   ├── raw/                           # Downloaded FD001 files (gitignored)
@@ -163,7 +181,11 @@ ml-project/
 │
 ├── scripts/
 │   ├── download_data.py               # Download FD001 from NASA
-│   ├── train_eval.py                  # Run full ML pipeline
+│   ├── eda.py                         # Dataset integrity and EDA
+│   ├── run_experiment.py              # Raw/rolling comparison and final evaluation
+│   ├── explain_model.py               # SHAP explanations
+│   ├── maintenance_scenarios.py       # Priority and budget simulations
+│   ├── train_eval.py                  # Earlier rolling-only benchmark
 │   └── verify_acceptance.py           # Check all requirements pass
 │
 ├── src/cmapss/                        # Reusable pipeline package
@@ -180,10 +202,10 @@ ml-project/
 │   └── interpret.py                   # Feature importance plots
 │
 └── reports/                           # Generated after running pipeline
-    ├── metrics.json                   # All numeric results
-    ├── per_engine_errors.csv          # Error per test engine
-    ├── rf_feature_importance.csv
-    ├── xgb_feature_importance.csv
+    ├── feature_experiment_metrics.json
+    ├── selected_per_engine_errors.csv
+    ├── shap_report.json
+    ├── maintenance_business_simulation.json
     ├── figures/                       # All plots (PNG)
     └── artifacts/                     # Saved models (gitignored)
 ```
@@ -196,7 +218,7 @@ ml-project/
 
 - **Python 3.10 or 3.11** recommended (`xgboost` may not install on very new Python versions)
 - Internet connection (first run only — to download data and install packages)
-- ~2–5 minutes CPU time for full training
+- Grouped randomized searches can take 10+ minutes on some CPUs
 
 ### Step 1 — Install dependencies
 
@@ -213,6 +235,7 @@ pip install -r requirements.txt
 | numpy, pandas | Data handling |
 | scikit-learn | Models, scaling, CV, metrics |
 | xgboost | Gradient boosting model |
+| shap | Global and local model explanations |
 | matplotlib, seaborn | Plots |
 | jupyter | Notebooks |
 | joblib | Save/load models |
@@ -226,13 +249,18 @@ python scripts/download_data.py
 
 Downloads from NASA’s official CMAPSS zip (with mirror fallback) into `data/raw/`.
 
-### Step 3 — Run full pipeline
+### Step 3 — Run EDA and the current full experiment
 
 ```bash
-python scripts/train_eval.py
+python scripts/eda.py
+python scripts/run_experiment.py
+python scripts/explain_model.py
+python scripts/maintenance_scenarios.py
 ```
 
-This runs everything: cleaning → features → training → evaluation → plots → saved reports.
+This generates EDA, compares the 17- and 68-feature variants using grouped
+validation, selects a candidate before final test evaluation, then creates SHAP
+and illustrative business-scenario outputs.
 
 ### Step 4 — (Optional) Verify everything passed
 
@@ -240,7 +268,8 @@ This runs everything: cleaning → features → training → evaluation → plot
 python scripts/verify_acceptance.py
 ```
 
-Prints `[PASS]` / `[FAIL]` for every client requirement check.
+Prints `[PASS]` / `[FAIL]` for integrity, causality, experiment, SHAP, business,
+and report checks.
 
 ### Step 5 — (Optional) Open notebooks
 
@@ -248,11 +277,19 @@ Prints `[PASS]` / `[FAIL]` for every client requirement check.
 jupyter notebook notebooks/
 ```
 
-Notebooks are already executed with saved outputs; you can re-run them if needed.
+Notebooks have earlier saved outputs. Notebook 02 reads the legacy
+`reports/metrics.json`; run `python scripts/train_eval.py` first if you need to
+refresh that notebook's older rolling-only benchmark.
 
 ---
 
 ## 7. End-to-end pipeline — every step
+
+The current full comparison is `scripts/run_experiment.py`; its complete
+execution order and validation boundaries are described in
+[`CODE_WALKTHROUGH.md`](CODE_WALKTHROUGH.md). The following historical detailed
+walkthrough describes `scripts/train_eval.py`, retained as the earlier
+rolling-feature-only benchmark.
 
 Below is **exactly** what happens when you run `python scripts/train_eval.py`, in order.
 
@@ -527,7 +564,7 @@ Shows **which sensors / rolling features** drive predictions most.
 
 ### Step 19: Write summary JSON
 
-**File:** `reports/metrics.json`
+**File:** `reports/metrics.json` (legacy `train_eval.py` output)
 
 Contains:
 - Cleaning summary
@@ -614,33 +651,27 @@ Note: Validation NASA scores look very large because they sum over **many rows p
 
 ## 10. All outputs produced
 
-After running `python scripts/train_eval.py`:
+The current experiment and add-on scripts produce:
 
 ### JSON / CSV reports
 
 | File | Description |
 |------|-------------|
-| `reports/metrics.json` | Complete numeric summary — cleaning, val metrics, test metrics, tuning params, error analysis, top features |
-| `reports/per_engine_errors.csv` | One row per test engine: true RUL, predicted RUL, error |
-| `reports/rf_feature_importance.csv` | Top 20 features for Random Forest |
-| `reports/xgb_feature_importance.csv` | Top 20 features for XGBoost |
+| `reports/feature_experiment_metrics.json` | Six validation candidates, selection rule, and one selected official-test score |
+| `reports/selected_per_engine_errors.csv` | One row per test engine: actual/predicted RUL and signed/absolute errors |
+| `reports/eda_summary.json` and `eda_*.csv` | Dataset integrity and descriptive statistics |
+| `reports/*_feature_importance.csv` | Native RF/XGBoost importance for each feature family |
+| `reports/shap_*.json/csv` | SHAP global, feature-family, and local difficult-case analyses |
+| `reports/maintenance_*.json/csv` | Configurable priority and budget scenario outputs |
 
 ### Plot files (`reports/figures/`)
 
 | File | Description |
 |------|-------------|
-| `model_comparison.png` | Bar chart: MAE, RMSE, NASA score for all 3 models |
-| `linearregression_pred_vs_actual.png` | LR: predicted vs true RUL |
-| `linearregression_residuals.png` | LR: error distribution |
-| `linearregression_error_vs_rul.png` | LR: error vs true RUL |
-| `randomforest_pred_vs_actual.png` | RF: predicted vs true RUL |
-| `randomforest_residuals.png` | RF: error distribution |
-| `randomforest_error_vs_rul.png` | RF: error vs true RUL |
-| `xgboost_pred_vs_actual.png` | XGB: predicted vs true RUL |
-| `xgboost_residuals.png` | XGB: error distribution |
-| `xgboost_error_vs_rul.png` | XGB: error vs true RUL |
-| `rf_importance.png` | Random Forest feature importance chart |
-| `xgb_importance.png` | XGBoost feature importance chart |
+| `eda_*.png` | Sensor distributions, correlations, lifetimes, trajectories, degradation, RUL |
+| `validation_feature_model_comparison.png` | Validation MAE/RMSE/NASA comparison |
+| `selected_*.png` | Final selected model test fit and residual diagnostics |
+| `shap_*.png` | Global and individual SHAP explanations |
 
 ### Model artifacts (`reports/artifacts/` — not in git)
 
@@ -648,66 +679,46 @@ Saved trained models for reuse or deployment experiments.
 
 ### Console output
 
-When you run `train_eval.py`, the terminal prints:
-- Cleaning report
-- Engine split sizes
-- Validation metrics per model
-- Best hyperparameters
-- Test metrics per model
-- Worst 5 engines by error
-- Path to `metrics.json`
+The current `run_experiment.py` prints each validation candidate, the selected
+candidate, its official test metrics, and the path to the comparison report.
+`train_eval.py` separately prints the legacy benchmark and writes `metrics.json`.
 
 ---
 
 ## 11. Latest results (from this repo)
 
-### Validation (20 held-out training engines)
+The current full comparison is recorded in
+`reports/feature_experiment_metrics.json`. The same held-out 20 engines are used
+for all six candidates:
 
-| Model | MAE | RMSE | NASA score |
-|-------|-----|------|------------|
-| Linear Regression | 15.86 | 19.77 | 26387 |
-| Random Forest | 11.89 | 16.33 | 28845 |
-| XGBoost | 11.44 | 16.04 | 29334 |
+| Candidate | Features | MAE | RMSE | NASA score | Late predictions |
+|---|---:|---:|---:|---:|---:|
+| Linear Regression | Original (17) | 16.48 | 20.41 | 28,907.44 | 55.1% |
+| Random Forest | Original (17) | 12.34 | 16.83 | 29,911.95 | 40.3% |
+| XGBoost | Original (17) | 12.11 | 16.76 | 31,363.64 | 40.5% |
+| Linear Regression | Rolling (68) | 15.86 | 19.77 | 26,386.78 | 54.0% |
+| **Random Forest** | **Rolling (68)** | **11.48** | **16.04** | **28,003.01** | **38.5%** |
+| XGBoost | Rolling (68) | 11.61 | 16.19 | 29,581.20 | 38.8% |
 
-On validation rows, XGBoost had the best MAE/RMSE.
-
-### Official test (100 NASA test engines — final report)
-
-| Model | MAE | RMSE | NASA score |
-|-------|-----|------|------------|
-| Linear Regression | 17.64 | 22.01 | 1414 |
-| **Random Forest** | **13.38** | **18.13** | **797** |
-| XGBoost | 13.43 | 18.46 | 881 |
-
-**Best model on test:** Random Forest (lowest RMSE and NASA score)
-
-**Key takeaway:** Tree models clearly beat the linear baseline. Random Forest and XGBoost are close; RF wins slightly on the official test set in this run.
+The declared mean-rank rule across NASA score, late prediction percentage, MAE,
+and RMSE selects rolling-feature Random Forest. Its frozen official-test result
+is MAE 12.98, RMSE 18.15, NASA score 927.89. This is the only candidate scored
+on the official test by the current experiment runner.
 
 ---
 
 ## 12. Error analysis explained
 
-Best model: **Random Forest**
+The selected model's test mean signed error is +3.18 cycles; 61% of predictions
+are late and 39% are early. MAE ranges from 4.80 cycles for true RUL 0–20 to
+16.56 cycles for true RUL 51–100. The largest late miss is engine 79 (+56.70);
+the largest early miss is engine 93 (-43.56). Eleven test engines have true RUL
+above the 125-cycle training cap, which limits the tree model's ability to
+predict beyond the training target range.
 
-| Metric | Value | Meaning |
-|--------|-------|---------|
-| Mean signed error | +3.58 cycles | Model is slightly **late** on average (predicts higher RUL than true) |
-| Late predictions | 65% | Predicted RUL > true RUL |
-| Early predictions | 35% | Predicted RUL < true RUL |
-
-### Worst 5 test engines
-
-| Engine | True RUL | Predicted RUL | Error |
-|--------|----------|---------------|-------|
-| 79 | 63 | 113.6 | +50.6 (very late) |
-| 27 | 66 | 113.0 | +47.0 (very late) |
-| 18 | 28 | 72.5 | +44.5 (very late) |
-| 93 | 85 | 41.8 | -43.2 (early) |
-| 37 | 21 | 62.7 | +41.7 (very late) |
-
-**Interpretation:** Most big errors are **late predictions** — the model thought engines had more life left than they did. Errors are often harder when the degradation signal is weak or the engine degrades unusually.
-
-Full details: `reports/per_engine_errors.csv`
+See [`ERROR_ANALYSIS.md`](ERROR_ANALYSIS.md) and
+`reports/selected_per_engine_errors.csv` for residual quantiles, error bands,
+best/worst predictions, and SHAP attribution of a difficult prediction.
 
 ---
 
@@ -715,27 +726,18 @@ Full details: `reports/per_engine_errors.csv`
 
 Feature importance shows which inputs the tree models rely on most.
 
-### Top features — Random Forest
+SHAP's global top inputs for the selected model are sensor 4, 11, 9, 15, and 14
+rolling means. Summed mean absolute attribution is highest for rolling means
+(29.54 model-output units across the family), then raw inputs (8.98), rolling
+standard deviations (1.27), and rolling slopes (1.05). The native RF importance
+for the grouped-validation candidate emphasizes sensor 4, 15, and 11 rolling
+means. These methods describe model behavior; correlated sensors can share
+importance, and neither is causal evidence.
 
-| Feature | Importance |
-|---------|------------|
-| sensor_4_roll_mean | 0.127 |
-| sensor_15_roll_mean | 0.100 |
-| sensor_11_roll_mean | 0.094 |
-| sensor_20_roll_mean | 0.070 |
-| sensor_7_roll_mean | 0.068 |
-
-### Top features — XGBoost
-
-| Feature | Importance |
-|---------|------------|
-| sensor_4_roll_mean | 0.367 |
-| sensor_11_roll_mean | 0.167 |
-| sensor_15_roll_mean | 0.130 |
-
-**Pattern:** Rolling **means** of a few sensors dominate — especially sensors 4, 11, and 15. That fits the idea that **recent average sensor behavior** is a strong signal of degradation.
-
-See charts: `reports/figures/rf_importance.png`, `reports/figures/xgb_importance.png`
+See [`shap_report.json`](../reports/shap_report.json),
+`reports/shap_global_importance.csv`, and the SHAP figures. The detailed
+limitations and local difficult-case contribution are in
+[`ERROR_ANALYSIS.md`](ERROR_ANALYSIS.md).
 
 ---
 
@@ -902,8 +904,8 @@ jupyter notebook notebooks/
 | Random seed | 42 | `src/cmapss/config.py` |
 | Tuning iterations | 12 per model | `src/cmapss/config.py` |
 | CV folds (tuning) | 3 (GroupKFold) | `src/cmapss/config.py` |
-| Feature count | 68 | Output in `metrics.json` |
+| Original / rolling feature counts | 17 / 68 | `feature_experiment_metrics.json` |
 
 ---
 
-*Document version: matches pipeline run recorded in `reports/metrics.json`. Re-run `train_eval.py` to refresh numbers if you change config or code.*
+*Current result tables match `reports/feature_experiment_metrics.json`. Re-run `scripts/run_experiment.py` to reproduce them after changing data or configuration. The legacy `train_eval.py` output is kept separate.*

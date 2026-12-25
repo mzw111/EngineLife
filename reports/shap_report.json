@@ -1,0 +1,331 @@
+{
+  "selected_model": "RandomForest",
+  "feature_set": "rolling_engineered",
+  "explained_test_engines": 100,
+  "background_rows_sampled_from_training": 200,
+  "global_top_10": [
+    {
+      "feature": "sensor_4_roll_mean",
+      "mean_abs_shap": 3.353692053757677,
+      "mean_shap": -1.3325447584993941,
+      "feature_family": "rolling_mean",
+      "sensor_or_setting": "sensor_4"
+    },
+    {
+      "feature": "sensor_11_roll_mean",
+      "mean_abs_shap": 3.3094887112351636,
+      "mean_shap": -1.2987366364882575,
+      "feature_family": "rolling_mean",
+      "sensor_or_setting": "sensor_11"
+    },
+    {
+      "feature": "sensor_9_roll_mean",
+      "mean_abs_shap": 3.258284993830442,
+      "mean_shap": 0.04983508830589308,
+      "feature_family": "rolling_mean",
+      "sensor_or_setting": "sensor_9"
+    },
+    {
+      "feature": "sensor_15_roll_mean",
+      "mean_abs_shap": 2.9123511581827497,
+      "mean_shap": -1.0738804616478215,
+      "feature_family": "rolling_mean",
+      "sensor_or_setting": "sensor_15"
+    },
+    {
+      "feature": "sensor_14_roll_mean",
+      "mean_abs_shap": 2.6957365393918398,
+      "mean_shap": 0.03189150641631965,
+      "feature_family": "rolling_mean",
+      "sensor_or_setting": "sensor_14"
+    },
+    {
+      "feature": "sensor_9",
+      "mean_abs_shap": 2.2107714776255984,
+      "mean_shap": 0.008876975757642463,
+      "feature_family": "raw",
+      "sensor_or_setting": "sensor_9"
+    },
+    {
+      "feature": "sensor_21_roll_mean",
+      "mean_abs_shap": 2.09513940516124,
+      "mean_shap": -0.9719153004066362,
+      "feature_family": "rolling_mean",
+      "sensor_or_setting": "sensor_21"
+    },
+    {
+      "feature": "sensor_20_roll_mean",
+      "mean_abs_shap": 2.0270820300505283,
+      "mean_shap": -0.9614607403135166,
+      "feature_family": "rolling_mean",
+      "sensor_or_setting": "sensor_20"
+    },
+    {
+      "feature": "sensor_12_roll_mean",
+      "mean_abs_shap": 1.9430021301091112,
+      "mean_shap": -0.8456878004498475,
+      "feature_family": "rolling_mean",
+      "sensor_or_setting": "sensor_12"
+    },
+    {
+      "feature": "sensor_2_roll_mean",
+      "mean_abs_shap": 1.8335292369961578,
+      "mean_shap": -0.7806507203705982,
+      "feature_family": "rolling_mean",
+      "sensor_or_setting": "sensor_2"
+    }
+  ],
+  "feature_families": [
+    {
+      "feature_family": "rolling_mean",
+      "feature_count": 17,
+      "sum_mean_abs_shap": 29.542600109261112,
+      "mean_abs_shap_per_feature": 1.7378000064271242
+    },
+    {
+      "feature_family": "raw",
+      "feature_count": 17,
+      "sum_mean_abs_shap": 8.984158965477643,
+      "mean_abs_shap_per_feature": 0.5284799391457438
+    },
+    {
+      "feature_family": "rolling_std",
+      "feature_count": 17,
+      "sum_mean_abs_shap": 1.2735644850282162,
+      "mean_abs_shap_per_feature": 0.07491555794283625
+    },
+    {
+      "feature_family": "rolling_slope",
+      "feature_count": 17,
+      "sum_mean_abs_shap": 1.0529282735260592,
+      "mean_abs_shap_per_feature": 0.061936957266238775
+    }
+  ],
+  "top_sensors_or_settings": [
+    {
+      "sensor_or_setting": "sensor_9",
+      "sum_mean_abs_shap": 5.635329954970318
+    },
+    {
+      "sensor_or_setting": "sensor_14",
+      "sum_mean_abs_shap": 4.676310379689605
+    },
+    {
+      "sensor_or_setting": "sensor_11",
+      "sum_mean_abs_shap": 4.3603720335432135
+    },
+    {
+      "sensor_or_setting": "sensor_4",
+      "sum_mean_abs_shap": 4.266033890950265
+    },
+    {
+      "sensor_or_setting": "sensor_15",
+      "sum_mean_abs_shap": 3.490545201598922
+    },
+    {
+      "sensor_or_setting": "sensor_12",
+      "sum_mean_abs_shap": 2.811590002763229
+    },
+    {
+      "sensor_or_setting": "sensor_21",
+      "sum_mean_abs_shap": 2.565758255871203
+    },
+    {
+      "sensor_or_setting": "sensor_20",
+      "sum_mean_abs_shap": 2.419471807568936
+    },
+    {
+      "sensor_or_setting": "sensor_7",
+      "sum_mean_abs_shap": 2.402929814036632
+    },
+    {
+      "sensor_or_setting": "sensor_2",
+      "sum_mean_abs_shap": 2.1871100013574503
+    }
+  ],
+  "local_examples": {
+    "deterministic_test_example": {
+      "unit_id": 1,
+      "feature_set": "rolling_engineered",
+      "model": "RandomForest",
+      "predicted_RUL": 119.57662415444436,
+      "base_value": 90.41807166701959,
+      "top_contributions": [
+        {
+          "feature": "sensor_9_roll_mean",
+          "feature_value_as_model_input": 9050.324,
+          "shap_value": 3.098104290925487
+        },
+        {
+          "feature": "sensor_4_roll_mean",
+          "feature_value_as_model_input": 1399.9180000000001,
+          "shap_value": 2.6342986889287885
+        },
+        {
+          "feature": "sensor_11_roll_mean",
+          "feature_value_as_model_input": 47.288,
+          "shap_value": 2.604344766944241
+        },
+        {
+          "feature": "sensor_14_roll_mean",
+          "feature_value_as_model_input": 8132.031999999999,
+          "shap_value": 2.285977910493375
+        },
+        {
+          "feature": "sensor_21_roll_mean",
+          "feature_value_as_model_input": 23.3735,
+          "shap_value": 2.146730571954058
+        },
+        {
+          "feature": "sensor_15_roll_mean",
+          "feature_value_as_model_input": 8.4262,
+          "shap_value": 1.7049979784213292
+        },
+        {
+          "feature": "sensor_17_roll_mean",
+          "feature_value_as_model_input": 392.0,
+          "shap_value": 1.6585607514312142
+        },
+        {
+          "feature": "sensor_14",
+          "feature_value_as_model_input": 8130.11,
+          "shap_value": 1.6255915179447675
+        },
+        {
+          "feature": "sensor_9",
+          "feature_value_as_model_input": 9056.4,
+          "shap_value": 1.5547340793849662
+        },
+        {
+          "feature": "sensor_7_roll_mean",
+          "feature_value_as_model_input": 554.116,
+          "shap_value": 1.2615853924409022
+        },
+        {
+          "feature": "sensor_3_roll_mean",
+          "feature_value_as_model_input": 1586.998,
+          "shap_value": 1.253505289789614
+        },
+        {
+          "feature": "sensor_20_roll_mean",
+          "feature_value_as_model_input": 38.924,
+          "shap_value": 1.2476624414400248
+        },
+        {
+          "feature": "sensor_2_roll_mean",
+          "feature_value_as_model_input": 642.266,
+          "shap_value": 1.2014276366129435
+        },
+        {
+          "feature": "sensor_12_roll_mean",
+          "feature_value_as_model_input": 521.924,
+          "shap_value": 1.0136555536491096
+        },
+        {
+          "feature": "sensor_11",
+          "feature_value_as_model_input": 47.23,
+          "shap_value": 0.8988023641237988
+        }
+      ]
+    },
+    "largest_absolute_test_error": {
+      "unit_id": 79,
+      "feature_set": "rolling_engineered",
+      "model": "RandomForest",
+      "predicted_RUL": 119.69522268669563,
+      "base_value": 90.41807166701959,
+      "top_contributions": [
+        {
+          "feature": "sensor_9_roll_mean",
+          "feature_value_as_model_input": 9043.984,
+          "shap_value": 5.550555931946289
+        },
+        {
+          "feature": "sensor_14_roll_mean",
+          "feature_value_as_model_input": 8125.7,
+          "shap_value": 4.350371405679803
+        },
+        {
+          "feature": "sensor_9",
+          "feature_value_as_model_input": 9040.39,
+          "shap_value": 3.3175683854915907
+        },
+        {
+          "feature": "sensor_14",
+          "feature_value_as_model_input": 8125.55,
+          "shap_value": 2.652681759260695
+        },
+        {
+          "feature": "sensor_4_roll_mean",
+          "feature_value_as_model_input": 1406.23,
+          "shap_value": 2.0249914213485
+        },
+        {
+          "feature": "sensor_11_roll_mean",
+          "feature_value_as_model_input": 47.474000000000004,
+          "shap_value": 1.5899128602690598
+        },
+        {
+          "feature": "sensor_15_roll_mean",
+          "feature_value_as_model_input": 8.440940000000001,
+          "shap_value": 1.2584398042538578
+        },
+        {
+          "feature": "sensor_2_roll_mean",
+          "feature_value_as_model_input": 642.546,
+          "shap_value": 1.2327453668605086
+        },
+        {
+          "feature": "sensor_3_roll_mean",
+          "feature_value_as_model_input": 1587.9720000000002,
+          "shap_value": 1.1753905520299894
+        },
+        {
+          "feature": "sensor_20_roll_mean",
+          "feature_value_as_model_input": 38.866,
+          "shap_value": 1.1549021365329304
+        },
+        {
+          "feature": "sensor_12_roll_mean",
+          "feature_value_as_model_input": 521.508,
+          "shap_value": 1.0754713325206922
+        },
+        {
+          "feature": "sensor_21_roll_mean",
+          "feature_value_as_model_input": 23.32022,
+          "shap_value": 1.0433338776551637
+        },
+        {
+          "feature": "sensor_7_roll_mean",
+          "feature_value_as_model_input": 553.682,
+          "shap_value": 0.9089648091269009
+        },
+        {
+          "feature": "sensor_17_roll_mean",
+          "feature_value_as_model_input": 392.6,
+          "shap_value": 0.8746262927717998
+        },
+        {
+          "feature": "sensor_4",
+          "feature_value_as_model_input": 1405.39,
+          "shap_value": 0.4177069626564298
+        }
+      ],
+      "true_RUL": 63.0,
+      "signed_error": 56.695222686695615,
+      "selection_note": "Chosen for post-selection error analysis only; not used for model selection."
+    }
+  },
+  "native_importance_comparison": {
+    "shap_model": "RandomForest",
+    "feature_set": "rolling_engineered",
+    "native_importance_comparable": true,
+    "native_importance_scope": "same selected model family and feature set, fit during grouped validation; SHAP describes the final refit model"
+  },
+  "limitations": [
+    "SHAP values explain model attribution relative to a background distribution; they are not causal effects.",
+    "Correlated sensors can share or exchange attribution, so per-feature ranks may be unstable.",
+    "Interventional explanations depend on the chosen background sample and can combine unrealistic correlated feature values.",
+    "Attributions explain this fitted model and dataset, not physical failure mechanisms."
+  ]
+}

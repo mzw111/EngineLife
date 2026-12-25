@@ -1,0 +1,87 @@
+{
+  "unit_id": 79,
+  "feature_set": "rolling_engineered",
+  "model": "RandomForest",
+  "predicted_RUL": 119.69522268669563,
+  "base_value": 90.41807166701959,
+  "top_contributions": [
+    {
+      "feature": "sensor_9_roll_mean",
+      "feature_value_as_model_input": 9043.984,
+      "shap_value": 5.550555931946289
+    },
+    {
+      "feature": "sensor_14_roll_mean",
+      "feature_value_as_model_input": 8125.7,
+      "shap_value": 4.350371405679803
+    },
+    {
+      "feature": "sensor_9",
+      "feature_value_as_model_input": 9040.39,
+      "shap_value": 3.3175683854915907
+    },
+    {
+      "feature": "sensor_14",
+      "feature_value_as_model_input": 8125.55,
+      "shap_value": 2.652681759260695
+    },
+    {
+      "feature": "sensor_4_roll_mean",
+      "feature_value_as_model_input": 1406.23,
+      "shap_value": 2.0249914213485
+    },
+    {
+      "feature": "sensor_11_roll_mean",
+      "feature_value_as_model_input": 47.474000000000004,
+      "shap_value": 1.5899128602690598
+    },
+    {
+      "feature": "sensor_15_roll_mean",
+      "feature_value_as_model_input": 8.440940000000001,
+      "shap_value": 1.2584398042538578
+    },
+    {
+      "feature": "sensor_2_roll_mean",
+      "feature_value_as_model_input": 642.546,
+      "shap_value": 1.2327453668605086
+    },
+    {
+      "feature": "sensor_3_roll_mean",
+      "feature_value_as_model_input": 1587.9720000000002,
+      "shap_value": 1.1753905520299894
+    },
+    {
+      "feature": "sensor_20_roll_mean",
+      "feature_value_as_model_input": 38.866,
+      "shap_value": 1.1549021365329304
+    },
+    {
+      "feature": "sensor_12_roll_mean",
+      "feature_value_as_model_input": 521.508,
+      "shap_value": 1.0754713325206922
+    },
+    {
+      "feature": "sensor_21_roll_mean",
+      "feature_value_as_model_input": 23.32022,
+      "shap_value": 1.0433338776551637
+    },
+    {
+      "feature": "sensor_7_roll_mean",
+      "feature_value_as_model_input": 553.682,
+      "shap_value": 0.9089648091269009
+    },
+    {
+      "feature": "sensor_17_roll_mean",
+      "feature_value_as_model_input": 392.6,
+      "shap_value": 0.8746262927717998
+    },
+    {
+      "feature": "sensor_4",
+      "feature_value_as_model_input": 1405.39,
+      "shap_value": 0.4177069626564298
+    }
+  ],
+  "true_RUL": 63.0,
+  "signed_error": 56.695222686695615,
+  "selection_note": "Chosen for post-selection error analysis only; not used for model selection."
+}

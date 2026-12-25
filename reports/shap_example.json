@@ -1,0 +1,84 @@
+{
+  "unit_id": 1,
+  "feature_set": "rolling_engineered",
+  "model": "RandomForest",
+  "predicted_RUL": 119.57662415444436,
+  "base_value": 90.41807166701959,
+  "top_contributions": [
+    {
+      "feature": "sensor_9_roll_mean",
+      "feature_value_as_model_input": 9050.324,
+      "shap_value": 3.098104290925487
+    },
+    {
+      "feature": "sensor_4_roll_mean",
+      "feature_value_as_model_input": 1399.9180000000001,
+      "shap_value": 2.6342986889287885
+    },
+    {
+      "feature": "sensor_11_roll_mean",
+      "feature_value_as_model_input": 47.288,
+      "shap_value": 2.604344766944241
+    },
+    {
+      "feature": "sensor_14_roll_mean",
+      "feature_value_as_model_input": 8132.031999999999,
+      "shap_value": 2.285977910493375
+    },
+    {
+      "feature": "sensor_21_roll_mean",
+      "feature_value_as_model_input": 23.3735,
+      "shap_value": 2.146730571954058
+    },
+    {
+      "feature": "sensor_15_roll_mean",
+      "feature_value_as_model_input": 8.4262,
+      "shap_value": 1.7049979784213292
+    },
+    {
+      "feature": "sensor_17_roll_mean",
+      "feature_value_as_model_input": 392.0,
+      "shap_value": 1.6585607514312142
+    },
+    {
+      "feature": "sensor_14",
+      "feature_value_as_model_input": 8130.11,
+      "shap_value": 1.6255915179447675
+    },
+    {
+      "feature": "sensor_9",
+      "feature_value_as_model_input": 9056.4,
+      "shap_value": 1.5547340793849662
+    },
+    {
+      "feature": "sensor_7_roll_mean",
+      "feature_value_as_model_input": 554.116,
+      "shap_value": 1.2615853924409022
+    },
+    {
+      "feature": "sensor_3_roll_mean",
+      "feature_value_as_model_input": 1586.998,
+      "shap_value": 1.253505289789614
+    },
+    {
+      "feature": "sensor_20_roll_mean",
+      "feature_value_as_model_input": 38.924,
+      "shap_value": 1.2476624414400248
+    },
+    {
+      "feature": "sensor_2_roll_mean",
+      "feature_value_as_model_input": 642.266,
+      "shap_value": 1.2014276366129435
+    },
+    {
+      "feature": "sensor_12_roll_mean",
+      "feature_value_as_model_input": 521.924,
+      "shap_value": 1.0136555536491096
+    },
+    {
+      "feature": "sensor_11",
+      "feature_value_as_model_input": 47.23,
+      "shap_value": 0.8988023641237988
+    }
+  ]
+}

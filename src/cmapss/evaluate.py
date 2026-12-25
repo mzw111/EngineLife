@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -12,8 +13,12 @@ from .config import FIGURES_DIR
 from .metrics import regression_metrics
 
 
-def evaluate_predictions(y_true, y_pred, name: str = "") -> dict[str, float]:
+def evaluate_predictions(y_true, y_pred, name: str = "") -> dict[str, Any]:
     metrics = regression_metrics(y_true, y_pred)
+    error = np.asarray(y_pred, dtype=float) - np.asarray(y_true, dtype=float)
+    metrics["mean_signed_error"] = float(error.mean())
+    metrics["late_prediction_pct"] = float(np.mean(error > 0) * 100.0)
+    metrics["early_prediction_pct"] = float(np.mean(error < 0) * 100.0)
     if name:
         metrics = {"model": name, **metrics}
     return metrics
@@ -85,11 +90,25 @@ def per_engine_errors(unit_ids, y_true, y_pred) -> pd.DataFrame:
 def save_comparison_bar(metrics_rows: list[dict], path: Path) -> Path:
     df = pd.DataFrame(metrics_rows)
     fig, axes = plt.subplots(1, 3, figsize=(12, 4))
+    if "feature_set" in df:
+        model_labels = {"LinearRegression": "LR", "RandomForest": "RF", "XGBoost": "XGB"}
+        feature_labels = {"raw_sensors": "Raw", "rolling_engineered": "Rolling"}
+        labels = [
+            f"{model_labels.get(model, model)}\n{feature_labels.get(feature_set, feature_set)}"
+            for model, feature_set in zip(df["model"], df["feature_set"])
+        ]
+        colors = [
+            "#4C72B0" if feature_set == "raw_sensors" else "#55A868"
+            for feature_set in df["feature_set"]
+        ]
+    else:
+        labels = df["model"].tolist()
+        colors = ["#4C72B0"] * len(df)
     for ax, metric in zip(axes, ["MAE", "RMSE", "NASA_score"]):
-        ax.bar(df["model"], df[metric], color=["#4C72B0", "#55A868", "#C44E52"][: len(df)])
+        ax.bar(labels, df[metric], color=colors)
         ax.set_title(metric)
-        ax.tick_params(axis="x", rotation=20)
-    fig.suptitle("Test-set model comparison (FD001)")
+        ax.tick_params(axis="x", labelsize=8)
+    fig.suptitle("Validation feature/model comparison (FD001)")
     fig.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=150)
